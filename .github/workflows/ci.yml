@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  syntax-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install lint tools
+        run: pip install ruff --break-system-packages
+
+      - name: Check contract syntax
+        run: python -m py_compile contracts/AutonomousBugBounty.py
+
+      - name: Lint (non-blocking style check)
+        run: ruff check contracts/ --exit-zero
+
+      - name: Check test file syntax
+        run: python -m py_compile tests/test_autonomous_bug_bounty.py
